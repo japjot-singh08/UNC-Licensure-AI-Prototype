@@ -232,7 +232,17 @@ export function resolvePrograms(
           ? ["i"]
           : []),
     ];
-  else if (/dance/.test(n)) terms = ["dance"];
+  else if (/accountancy|accounting/.test(n)) {
+    // Match verified concentration labels even when the user places them
+    // before the degree. Credential filtering still applies to every record.
+    const concentrations = programs
+      .filter((p) => p.degree === "MACC")
+      .flatMap((p) => {
+        const label = /\((.+) concentration\)/i.exec(p.name)?.[1];
+        return label && n.includes(normalize(label)) ? [normalize(label)] : [];
+      });
+    if (concentrations.length === 1) terms = concentrations[0].split(" ");
+  } else if (/dance/.test(n)) terms = ["dance"];
   else if (/counsel/.test(n))
     terms = ["counseling", ...(/school/.test(n) ? ["school"] : [])];
   if (!terms.length) return { matches: [], fuzzy: false };
@@ -526,6 +536,9 @@ export function chat(
     /\bWashington\s*,?\s*D\.?\s*C\.?(?=\s|$|[?!,])/gi,
     "District of Columbia",
   );
+  // A controlled, unambiguous nickname changes only the search wording.
+  // All facts and citations still come from the verified Texas record.
+  message = message.replace(/\b(?:the\s+)?Lone\s+Star\s+State\b/gi, "Texas");
   const { programs, jurisdictions } = catalog();
   let context = contextSchema.parse(provided);
   context = {
