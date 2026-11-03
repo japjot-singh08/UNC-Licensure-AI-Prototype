@@ -1,0 +1,20 @@
+node_modules/
+.next/
+.env*
+!.env.example
+data/*
+!data/.gitkeep
+playwright-report/
+test-results/
+*.tsbuildinfo
+.venv/
+*.xlsx
+*.docx
+reports/
+
+# Private source-derived demo exports and local artifacts
+demo/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.log
