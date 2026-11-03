@@ -417,11 +417,11 @@ it("AI state nickname followup still preserves the selected program", async () =
 });
 
 
-it("allows fifteen seconds for interpretation while keeping one attempt", async () => {
+it("allows thirty seconds for interpretation while keeping one attempt", async () => {
   enable();
   const deadline = vi.spyOn(AbortSignal, "timeout");
   const fetcher = vi.fn().mockResolvedValue(response(intent()));
   await extractIntent("moving to Cali", empty, fetcher);
-  expect(deadline).toHaveBeenCalledWith(15000);
+  expect(deadline).toHaveBeenCalledWith(30000);
   expect(fetcher).toHaveBeenCalledTimes(1);
 });

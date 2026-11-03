@@ -58,3 +58,5 @@ The final verified overnight results are 142 regression tests, 30 browser tests 
 Post-evaluation language repair: reordered accountancy concentrations and the Lone Star State nickname resolve locally. Current regression total148; the screenshot question also passes a new browser check. No additional live model calls were used.
 
 Gemini latency repair: interpretation now allows15seconds. One separately authorized live diagnostic returned valid intent and the correct grounded record in10.9seconds (HTTP200). Current149 regressions pass. App quotas and no-retry behavior are unchanged.
+
+Current timeouts:30seconds for Gemini interpretation,45seconds for the browser request. Followup screenshot showed15seconds was insufficient.149 regressions,5 focused browser lifecycle/slow-response checks, typecheck and build pass; this increase used no additional live model calls.

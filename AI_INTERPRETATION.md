@@ -32,7 +32,7 @@ The UI identifies Gemini interpretation and local fallback. Explanation-provider
 ## Cost and failure controls
 
 - One model call per unresolved request; no automatic retries.
-- Fifteen-second deadline; output capped at 1,000 tokens.
+- Thirty-second interpretation deadline; browser request deadline45seconds; output capped at1,000 tokens.
 - Maximum 10 attempts per rolling minute and 100 per UTC day, global to this server process. Failed calls count. Restarting/reloading resets these counters; they are prototype limits, not billing controls or multi-instance quotas.
 - No shared question cache or question logs; conversation content is not written to disk.
 - Quota errors, outages, malformed responses and deadlines return the original local clarification/fallback.
@@ -61,3 +61,7 @@ Fallback messages now distinguish 503 service unavailability, 429 quota/rate lim
 A separately authorized one-call diagnostic sent the synthetic Tax Accounting and Lone Star State question through the configured Gemini interpretation adapter. It returned HTTP200 in10868ms, with valid lookup intent, Tax Accounting and Texas. Local grounding returned ACCT-MACC-TAXX-M- in Texas. This observed response exceeds the previous5second deadline and completes within the new15second deadline. It does not guarantee future provider latency or availability. No retry was made, and the original60-attempt overnight ledger was not changed.
 
 The user-provided AI Studio table showed62/500 daily requests and10/15 per-minute requests; those provider allowances are distinct from the app's unchanged10/minute and100/day process-local safety limits. No counters were reset or increased. The standalone diagnostic requires an explicit one-call opt-in and an exclusive local reservation; it is excluded from default tests.
+
+
+## Followup timeout adjustment
+A user screenshot showed a further timeout at15seconds. The interpretation deadline is now30seconds, and the browser deadline is45seconds so it does not abort first at its former20second limit. A controlled-clock browser regression verifies a delayed response after21seconds is accepted; reset and error lifecycle checks remain passing. No additional live model call was made to verify this increase, and no retry or quota limit was changed. The earlier10.9second diagnostic remains a single historical successful response, not a latency guarantee.

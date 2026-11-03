@@ -145,7 +145,7 @@ export default function Home() {
         body: JSON.stringify({ message, context, provider, interpretation }),
         signal: AbortSignal.any([
           controller.signal,
-          AbortSignal.timeout(20000),
+          AbortSignal.timeout(45000),
         ]),
       });
       const data = await r.json();
