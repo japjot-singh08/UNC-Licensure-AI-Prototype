@@ -117,7 +117,7 @@ export async function extractIntent(
         "Content-Type": "application/json",
         "x-goog-api-key": process.env.GEMINI_API_KEY!,
       },
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(15000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: instructions }] },
         contents: [

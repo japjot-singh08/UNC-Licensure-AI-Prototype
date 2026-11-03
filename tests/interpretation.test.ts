@@ -415,3 +415,13 @@ it("AI state nickname followup still preserves the selected program", async () =
     jurisdiction: "Texas",
   });
 });
+
+
+it("allows fifteen seconds for interpretation while keeping one attempt", async () => {
+  enable();
+  const deadline = vi.spyOn(AbortSignal, "timeout");
+  const fetcher = vi.fn().mockResolvedValue(response(intent()));
+  await extractIntent("moving to Cali", empty, fetcher);
+  expect(deadline).toHaveBeenCalledWith(15000);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});

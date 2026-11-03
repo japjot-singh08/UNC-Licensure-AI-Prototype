@@ -32,7 +32,7 @@ The UI identifies Gemini interpretation and local fallback. Explanation-provider
 ## Cost and failure controls
 
 - One model call per unresolved request; no automatic retries.
-- Five-second deadline; output capped at 1,000 tokens.
+- Fifteen-second deadline; output capped at 1,000 tokens.
 - Maximum 10 attempts per rolling minute and 100 per UTC day, global to this server process. Failed calls count. Restarting/reloading resets these counters; they are prototype limits, not billing controls or multi-instance quotas.
 - No shared question cache or question logs; conversation content is not written to disk.
 - Quota errors, outages, malformed responses and deadlines return the original local clarification/fallback.
@@ -54,3 +54,10 @@ Final verification: **83 unit/integration tests and 8 browser tests passed**; st
 The originally selected gemini-3.1-flash-lite endpoint repeatedly returned 503 UNAVAILABLE. The key successfully listed models, and a synthetic generation succeeded on gemini-3.5-flash-lite. Only GEMINI_MODEL in the private .env.local was changed; the key was preserved and billing settings were not changed. The app then successfully interpreted the synthetic Cali question and retrieved Mental Health Counseling / California with source OFFICIAL_DATASTORE!S21. No workbook rows were sent. This single live success does not establish general model accuracy or reliability. Evidence is recorded without credentials in reports/gemini-live-check.json.
 
 Fallback messages now distinguish 503 service unavailability, 429 quota/rate limits, 401/403 access errors, 404 model configuration, 400 request configuration and deadlines. They never echo raw provider responses or the API key. Automatic retries remain disabled.
+
+
+## Live deadline diagnosis November 3 2026
+
+A separately authorized one-call diagnostic sent the synthetic Tax Accounting and Lone Star State question through the configured Gemini interpretation adapter. It returned HTTP200 in10868ms, with valid lookup intent, Tax Accounting and Texas. Local grounding returned ACCT-MACC-TAXX-M- in Texas. This observed response exceeds the previous5second deadline and completes within the new15second deadline. It does not guarantee future provider latency or availability. No retry was made, and the original60-attempt overnight ledger was not changed.
+
+The user-provided AI Studio table showed62/500 daily requests and10/15 per-minute requests; those provider allowances are distinct from the app's unchanged10/minute and100/day process-local safety limits. No counters were reset or increased. The standalone diagnostic requires an explicit one-call opt-in and an exclusive local reservation; it is excluded from default tests.

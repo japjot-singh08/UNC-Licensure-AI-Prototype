@@ -56,3 +56,5 @@ This repository backs up application source, tests, import tools and technical d
 The final verified overnight results are 142 regression tests, 30 browser tests and 16,977 deterministic matrix checks. The live batch initially passed 47/60; repaired offline replay of the same saved interpretations passed 60/60 without further model generations. See OVERNIGHT_EVALUATION.md for the complete chronology and final audit.
 
 Post-evaluation language repair: reordered accountancy concentrations and the Lone Star State nickname resolve locally. Current regression total148; the screenshot question also passes a new browser check. No additional live model calls were used.
+
+Gemini latency repair: interpretation now allows15seconds. One separately authorized live diagnostic returned valid intent and the correct grounded record in10.9seconds (HTTP200). Current149 regressions pass. App quotas and no-retry behavior are unchanged.
