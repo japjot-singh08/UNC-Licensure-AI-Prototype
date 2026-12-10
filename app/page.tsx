@@ -106,10 +106,6 @@ export default function Home() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState<Status>({});
   const [settings, setSettings] = useState(false);
-  const [interpretation, setInterpretation] = useState<"local" | "gemini">(
-    "local",
-  );
-  const [provider, setProvider] = useState("deterministic");
   const bottom = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const activeRequest = useRef<{
@@ -142,7 +138,7 @@ export default function Home() {
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, context, provider, interpretation }),
+        body: JSON.stringify({ message, context }),
         signal: AbortSignal.any([
           controller.signal,
           AbortSignal.timeout(45000),
@@ -222,8 +218,11 @@ export default function Home() {
           onClick={() => setSettings(!settings)}
           aria-expanded={settings}
         >
-          ⚙ <span>Settings & data source</span>
+          ⚙ <span>Data source</span>
         </button>
+        <a className="datastore-link" href="/datastore">
+          Upload / manage datastore →
+        </a>
         <div className="side-footer">
           <span className="dot" /> Local research environment
         </div>
@@ -244,7 +243,7 @@ export default function Home() {
               </button>
               <button
                 onClick={() => setSettings(!settings)}
-                aria-label="Settings & data source"
+                aria-label="Data source"
               >
                 ⚙
               </button>
@@ -254,7 +253,7 @@ export default function Home() {
         {settings && (
           <section className="settings" aria-label="Settings">
             <div className="settings-head">
-              <h2>Settings & data source</h2>
+              <h2>Data source</h2>
               <button
                 onClick={() => setSettings(false)}
                 aria-label="Close settings"
@@ -262,63 +261,27 @@ export default function Home() {
                 ×
               </button>
             </div>
-            <label htmlFor="interpretation">Question understanding</label>
-            <select
-              id="interpretation"
-              value={interpretation}
-              onChange={(e) =>
-                setInterpretation(e.target.value as "local" | "gemini")
-              }
-            >
-              <option value="local">Local matching · no external calls</option>
-              <option
-                value="gemini"
-                disabled={!status.interpretation?.configured}
-              >
-                Gemini fallback ·{" "}
-                {status.interpretation?.configured
-                  ? "configured"
-                  : "disabled / not configured"}
-              </option>
-            </select>
             <p>
-              Gemini fallback sends difficult questions and two
-              context-availability flags to Google. The app does not attach the
-              workbook, official values, catalog, selected IDs, or chat history.
-              Anything you type is sent, so avoid confidential information.
-              Clear questions stay local. Maximum 10 calls/minute and 100/day
-              per server process; no retries. Responses use local templates.
+              Answers come from the uploaded datastore. When wording needs help,
+              the assistant automatically uses Google to interpret your
+              question, then checks the requested program and jurisdiction
+              against the datastore.
             </p>
-            <label htmlFor="provider">Explanation mode</label>
-            <select
-              id="provider"
-              value={provider}
-              disabled={interpretation === "gemini"}
-              onChange={(e) => setProvider(e.target.value)}
-            >
-              <option value="deterministic">
-                Deterministic · no AI required
-              </option>
-              <option value="gemini" disabled={!status.providers?.gemini}>
-                Gemini{" "}
-                {status.providers?.gemini
-                  ? "· configured (external)"
-                  : "· disabled / not configured"}
-              </option>
-              <option
-                value="ollama"
-                disabled={!status.providers?.ollamaAvailable}
-              >
-                Ollama{" "}
-                {status.providers?.ollamaAvailable
-                  ? "· local model available"
-                  : "· unavailable"}
-              </option>
-            </select>
             <p>
-              External transmission requires server-side opt-in and workbook
-              permission. AI can select audited explanatory notes; official
-              fields always come from SQLite.
+              Questions that need interpretation may be sent to Google. Avoid
+              entering confidential personal information. The app does not
+              attach the workbook or your conversation history.
+            </p>
+            {!status.interpretation?.configured && (
+              <p>
+                Question interpretation is temporarily unavailable. Try the
+                exact program name and state.
+              </p>
+            )}
+            <p>
+              <a href="/datastore">
+                Manage datastore uploads and saved versions →
+              </a>
             </p>
             <p>
               <b>Workbook:</b> {status.snapshot?.filename || "Not available"}
@@ -327,7 +290,6 @@ export default function Home() {
               <br />
               <b>SHA-256:</b> <code>{status.snapshot?.id}</code>
             </p>
-            <p>RAG inactive: no approved supporting documents supplied.</p>
           </section>
         )}
         <div className={"conversation " + (!messages.length ? "is-empty" : "")}>
@@ -363,8 +325,8 @@ export default function Home() {
                 </div>
                 <div className="trust-line">
                   <span>✓ Exact source references</span>
-                  <span>◈ No AI key needed</span>
-                  <span>⌂ Local by default</span>
+                  <span>◈ Automatic question understanding</span>
+                  <span>⌂ Verified record answers</span>
                 </div>
               </section>
             ) : (
@@ -408,7 +370,9 @@ export default function Home() {
                     )}
                     {m.reply?.interpretationNote && (
                       <p className="provider-note">
-                        {m.reply.interpretationNote}
+                        {m.reply.interpretation === "fallback"
+                          ? "I could not clarify this wording right now. Try the exact program name and state."
+                          : m.reply.interpretationNote}
                       </p>
                     )}
                     {m.reply?.providerNote && (
@@ -416,12 +380,7 @@ export default function Home() {
                     )}
                     {m.reply && (
                       <small className="response-meta">
-                        {m.reply.provider === "gemini"
-                          ? "Gemini"
-                          : m.reply.provider === "ollama"
-                            ? "Ollama"
-                            : "Deterministic lookup"}{" "}
-                        · {m.reply.elapsedMs} ms
+                        Verified datastore · {m.reply.elapsedMs} ms
                       </small>
                     )}
                   </article>
@@ -471,10 +430,8 @@ export default function Home() {
               />
               <div className="composer-bottom">
                 <span>
-                  <span className="dot" />{" "}
-                  {provider === "deterministic"
-                    ? "Verified datastore · deterministic mode"
-                    : provider + " · audited explanations"}
+                  <span className="dot" /> Answers verified against the
+                  datastore
                 </span>
                 <button
                   type="submit"
@@ -487,7 +444,8 @@ export default function Home() {
             </form>
             <p className="disclaimer">
               Experimental university research prototype. Not an officially
-              approved student service.
+              approved student service. Questions may be interpreted with
+              Google; avoid confidential personal information.
               <br />
               Educational determinations do not guarantee individual licensure.
               Verify current requirements with the appropriate licensing board.

@@ -4,6 +4,12 @@ A working local research prototype with a conversational Next.js interface and d
 
 The core requires no API key, paid database, hosting, Docker, or billing. Official fields come directly from the imported workbook; a language model never decides a licensure determination.
 
+## Datastore uploads and automatic questions
+
+Open **Upload / manage datastore** to validate an updated Excel workbook, preview changes, publish it, or restore a previous version. Existing and new Program Unique IDs are read from the workbook. See [DATASTORE_UPDATES.md](DATASTORE_UPDATES.md) for the owner workflow and hosting setup.
+
+Questions are handled automatically: local matching first, then Google interpretation when needed and configured. Answers always come from validated datastore records. There are no question-mode or explanation-provider selectors. Legacy client provider settings cannot enable generated explanations. Historical evaluation sections below describe earlier interfaces.
+
 ## Start
 
 ```bash
@@ -23,7 +29,7 @@ Try “Does Mental Health Counseling meet requirements in California?”, then �
 - Separate raw enrollment and disclosure fields with independently verified Excel coordinates.
 - Five deterministic categories; unknown values remain unknown; inactive records are labeled historical.
 - Transactional importer, atomic SQLite replacement, workbook SHA-256, import logs and missing-field warnings.
-- Optional Gemini and local Ollama adapters with explicit server-side opt-in, deadlines, schema validation, applicability checks and fallback.
+- Automatic local matching with Google-assisted wording interpretation when needed; schema validation, deadlines and safe fallback. No generated official fields.
 - Audited explanatory notes rather than unrestricted AI prose. This intentionally limits generation to reduce unsupported claims.
 - RAG interface left inactive: no approved supporting documents were supplied.
 
@@ -35,7 +41,7 @@ Do not commit private workbooks, generated databases, `.env` files or research l
 
 ## Question interpretation update — November 3, 2026
 
-Optional Gemini interpretation is now implemented separately from the original explanation adapters. Clear questions remain local; unresolved questions can produce validated search fields, followed by the same SQLite retrieval and local templates. Verified ambiguity still requires a choice. Interpretation requests contain the current question and two context-availability flags, without attached workbook rows or chat history. External calls require server-side permission and an explicit UI selection.
+Optional Gemini interpretation is now implemented separately from the original explanation adapters. Clear questions remain local; unresolved questions can produce validated search fields, followed by the same SQLite retrieval and local templates. Verified ambiguity still requires a choice. Interpretation requests contain the current question and two context-availability flags, without attached workbook rows or chat history. External calls require server-side permission and are now automatic for unresolved wording; there is no UI mode selection.
 
 See [AI_INTERPRETATION.md](AI_INTERPRETATION.md) for setup, privacy, one-call behavior and the 10/minute, 100/day per-process limits. Earlier 54-test results describe the baseline. The updated unit/integration suite has 83 passing tests, including 29 new interpretation/API checks. Model transport is mocked; live interpretation quality remains unverified until a key is configured.
 

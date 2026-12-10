@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requestSchema } from "../../../lib/chat";
 import { answerWithInterpretation } from "../../../lib/interpretation";
-import { enrich } from "../../../lib/providers";
+import { snapshot } from "../../../lib/db";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   const start = performance.now();
@@ -44,17 +44,20 @@ export async function POST(request: Request) {
         },
         { status: 400 },
       );
-    const { message, context, provider, interpretation } = parsed.data;
-    const resolved = await answerWithInterpretation(
-      message,
-      context,
-      interpretation,
-    );
-    // Interpretation mode uses at most one AI call and local response templates.
-    const reply = await enrich(
-      resolved,
-      interpretation === "gemini" ? "deterministic" : provider,
-    );
+    const { message, context } = parsed.data;
+    const sourceVersion = (snapshot() as { id: string }).id;
+    const resolved = await answerWithInterpretation(message, context, "gemini");
+    // Google interprets the question only. Answers always use verified local records.
+    // Legacy client mode/provider fields cannot enable model-generated explanations.
+    if ((snapshot() as { id: string }).id !== sourceVersion)
+      return NextResponse.json(
+        {
+          error:
+            "The datastore was updated while your question was being checked. Please ask again.",
+        },
+        { status: 409 },
+      );
+    const reply = { ...resolved, provider: "deterministic" };
     return NextResponse.json(
       {
         ...reply,

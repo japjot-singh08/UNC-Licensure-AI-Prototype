@@ -749,3 +749,165 @@ summary {
 .program-identifier {
   white-space: pre-wrap;
 }
+/* Datastore management */
+.data-admin {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+}
+.data-admin h1 {
+  color: var(--green);
+  font-size: 34px;
+  margin: 28px 0 12px;
+}
+.data-admin h2 {
+  font-size: 21px;
+  margin-top: 0;
+}
+.data-admin p,
+.data-admin li {
+  line-height: 1.6;
+}
+.data-admin .back-link {
+  color: var(--green);
+}
+.update-panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 24px 0;
+}
+.data-admin label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 10px;
+}
+.data-admin input {
+  font: inherit;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.data-admin input:focus-visible {
+  outline: 3px solid #91b848;
+}
+.primary-action,
+.secondary-action {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 7px;
+  margin: 16px 10px 0 0;
+}
+.primary-action {
+  background: var(--green);
+  color: white;
+  border: 1px solid var(--green);
+}
+.secondary-action {
+  background: white;
+  color: var(--green);
+  border: 1px solid var(--line);
+}
+.update-notice {
+  background: #e7f3e9;
+  padding: 18px;
+  border-radius: 8px;
+}
+.update-totals {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.update-totals strong {
+  color: var(--green);
+  font-size: 28px;
+  display: block;
+}
+.data-admin details {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.data-admin summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.data-admin li {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.data-admin li small {
+  display: block;
+  color: var(--muted);
+}
+.update-warnings {
+  background: #fff9e9;
+}
+.update-table-wrap {
+  overflow-x: auto;
+}
+.data-admin table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+.data-admin th,
+.data-admin td {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 8px;
+  text-align: left;
+}
+.data-admin caption {
+  text-align: left;
+  margin: 10px 0;
+  font-weight: 600;
+}
+.data-admin .confirm-removals {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.version-list {
+  padding-left: 0;
+  list-style: none;
+}
+.version-list li {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.version-list span {
+  display: block;
+  color: var(--muted);
+}
+.version-list button {
+  padding: 9px 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-top: 10px;
+  color: var(--green);
+}
+.restore-review {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.sidebar .datastore-link {
+  color: var(--green);
+  margin-top: 18px;
+  font-size: 13px;
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .data-admin {
+    padding: 24px 14px 48px;
+  }
+  .update-panel {
+    padding: 18px;
+  }
+}
